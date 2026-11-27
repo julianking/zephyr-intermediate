@@ -78,6 +78,7 @@ ZTEST(temp_alarm_check, test_below_threshold)
 
 	struct temp_alarm_status status;
 
+
 	sensor_fake_set_temperature(20);
 	zassert_ok(temp_alarm_check(), "check must succeed");
 
@@ -86,6 +87,10 @@ ZTEST(temp_alarm_check, test_below_threshold)
 	zassert_equal(status.last_temp, 20, "last reading should equal 20 C, got %d C",
 		status.last_temp);
 	zassert_false(status.is_alarming, "20 C should not trigger an alarm");
+	zassert_equal(fake_sensor_sample_fetch_fake.call_count, 1, "fetch() call count must be 1 "
+		"at this point");
+	zassert_equal(fake_sensor_channel_get_fake.arg1_val, SENSOR_CHAN_AMBIENT_TEMP, "fetched "
+		"sensor must be SENSOR_CHAN_AMBIENT_TEMP");
 }
 
 ZTEST(temp_alarm_check, test_at_threshold)
@@ -122,6 +127,7 @@ ZTEST(temp_alarm_check, test_above_threshold)
 
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 
+	zassert_equal(status.last_temp, 40, "last_temp should be 40 C");
 	zassert_true(status.is_alarming, "40 C should trigger an alarm");
 	zassert_equal(status.alarm_count, 1U, "alarm count after passing the threshold should be 1, got %d",
 		status.alarm_count);
@@ -152,9 +158,11 @@ ZTEST(temp_alarm_threshold, test_new_threshold_clears_alarm)
 	zassert_true(status.is_alarming, "alarm should be raised after passing threshold");
 
 	zassert_ok(temp_alarm_set_threshold(50), "raising threshold should succeed");
+	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
+
+	zassert_false(status.is_alarming, "raising the threshold should turn off is_alarming flag");
 	zassert_equal(temp_alarm_check(), 0U, "check must pass");
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
-	zassert_false(status.is_alarming, "raising the threshold should turn off is_alarming flag");
 	zassert_equal(status.alarm_count, 1U, "alarm should be raised only once");
 }
 

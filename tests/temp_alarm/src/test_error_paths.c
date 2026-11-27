@@ -67,6 +67,8 @@ ZTEST(temp_alarm_sensor_errors, test_channel_get_error_propagates)
 	fake_sensor_channel_get_fake.custom_fake = NULL;
 	fake_sensor_channel_get_fake.return_val = -EIO;
 	zassert_equal(temp_alarm_check(), -EIO, "the -EIO error must propagate");
+	zassert_equal(fake_sensor_sample_fetch_fake.call_count, 1, "sample should be "
+		"fetched exactly once");
 
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 	zassert_equal(status.last_error, -EIO, "last_error should be -EIO");
