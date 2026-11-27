@@ -164,6 +164,7 @@ ZTEST(temp_alarm_threshold, test_new_threshold_clears_alarm)
 	zassert_equal(temp_alarm_check(), 0U, "check must pass");
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 	zassert_equal(status.alarm_count, 1U, "alarm should be raised only once");
+	zassert_false(status.is_alarming, "alarm must be cleared after setting new threshold");
 }
 
 /*
