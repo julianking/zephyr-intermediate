@@ -5,7 +5,9 @@
 LOG_MODULE_REGISTER(homework, LOG_LEVEL_INF);
 
 #define STACK_SIZE            2048
+#ifndef CONTROL_PRIORITY                // original: 7, override: -DEXTRA_CFLAGS=-DCONTROL_PRIORITY=7
 #define CONTROL_PRIORITY         3      // set higher priority than maintenance thread
+#endif
 #define MAINTENANCE_PRIORITY     4
 #define EVENT_PERIOD_MS        250
 #define MAINTENANCE_LOAD_US  45000
@@ -70,12 +72,6 @@ static void control_fn(void *p1, void *p2, void *p3)
             continue;
         }
 
-        //LOG_INF("[CONTROL] processed seq=%u", event.seq);
-
-        /* TODO: Define a response-time guarantee. */
-        /* TODO: Measure latency and count every deadline miss. */
-        /* TODO: Rate-limit repeated warning messages. */
-        /* TODO: Add an application trace event for completion. */
 
         /* Guarantee: control work starts within DEADLINE_MS of ready_ms */
         uint32_t now = k_uptime_get_32();
